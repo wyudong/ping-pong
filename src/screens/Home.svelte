@@ -37,7 +37,7 @@
     <Icon name="ball" size={40} />
     <div class="ttl">
       <h1>{event.title}</h1>
-      <p>{displayName()}的任务卡{#if pwa.offline}<span class="pill ok">已可离线使用</span>{/if}</p>
+      <p>{displayName()}的任务卡{#if pwa.offline}<span class="pill ok">可离线使用</span>{/if}</p>
     </div>
     <button class="gear tap" onclick={() => go('/settings')} aria-label="设置">设置</button>
   </header>

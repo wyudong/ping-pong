@@ -7,7 +7,7 @@ try { offline = localStorage.getItem(FLAG) === '1' } catch {}
 
 export const pwa = $state({ offline, needRefresh: false, canInstall: false })
 
-// 只有在缓存里真的找到了页面和脚本，才算「已可离线使用」
+// 只有在缓存里真的找到了页面和脚本，才算「可离线使用」
 async function precached() {
   try {
     const name = (await caches.keys()).find((k) => k.startsWith('workbox-precache'))

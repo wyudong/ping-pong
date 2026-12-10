@@ -39,7 +39,7 @@
 
   <section class="card">
     <p class="b">离线状态</p>
-    <p>{pwa.offline ? '已可离线使用' : '还没下载好离线内容，请联网后从桌面图标打开一次。'}</p>
+    <p>{pwa.offline ? '可离线使用' : '还没下载好离线内容，请联网后从桌面图标打开一次。'}</p>
     <button class="btn wide" onclick={() => go('/install')}>详细方法</button>
   </section>
 

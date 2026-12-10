@@ -34,16 +34,16 @@
   </section>
 
   <form class="form" onsubmit={submit}>
-    <label for="kid-name">小探险家叫什么名字？</label>
+    <label for="kid-name">孩子的名字</label>
     <input id="kid-name" bind:value={name} maxlength="10" autocomplete="off" enterkeyhint="go" />
     <button class="btn primary wide big" type="submit" disabled={!ok}>开始闯关</button>
-    <p class="note">名字只保存在当前手机，会出现在最后的证书上。</p>
+    <p class="note">名字会显示在最后的证书上</p>
   </form>
 
   {#if !isStandalone()}
     <section class="inst">
-      <h2>* 将本网页添加到手机桌面</h2>
-      <p class="sub">添加到桌面，方便活动时打开，现场没有网络也能使用。</p>
+      <h2><span class="pill tip">小贴士</span>添加到手机桌面</h2>
+      <p class="sub">将本网页安装到桌面，方便活动时打开，现场没有网络也能使用。</p>
       <InstallSteps compact />
       <button class="link" onclick={() => go('/install')}>查看详细方法</button>
     </section>
@@ -71,6 +71,7 @@
   .big { min-height: 60px; font-size: 21px; }
   .note { font-size: 13px; color: var(--mute); }
   .inst { position: relative; display: grid; gap: 10px; }
-  h2 { font-size: 21px; color: var(--ink); }
+  h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 19px; color: var(--ink); }
+  .tip { background: var(--orange); color: #fff; font-size: 13px; font-weight: bold; }
   .link { justify-self: start; min-height: 44px; border: 0; background: none; color: var(--deep); font-size: 15px; text-decoration: underline; padding: 0; }
 </style>
