@@ -11,7 +11,7 @@
 //    where      在哪里做这一关，比如「馆门口」「球拍展区」
 //    icon       内置图标：racket 球拍 · rackets 双拍 · trophy 奖杯 · medal 奖牌 · ball 球
 //                        star 星星 · camera 照相机 · book 故事书 · serve 发球
-//    color      印章颜色：green 绿 · yellow 黄 · blue 蓝 · pink 粉 · orange 橙 · purple 紫 · teal 青
+//    color      印章颜色：green 绿 · yellow 黄 · blue 蓝 · pink 粉 · orange 橙 · purple 紫 · teal 青 · gray 深灰
 //    goal       关卡目标：读给孩子听的一段话
 //    steps      一起做：孩子要做的动作，1–4 条（建议 3 条）
 //    know       参考知识：一段文字，或者 [ '第一段', '第二段' ] 分成几段（可选，不需要就删掉）
@@ -99,7 +99,7 @@ export default {
       title: '听个乒乓故事',
       where: '历史展馆（二楼）',
       icon: 'book',
-      color: 'orange',
+      color: 'gray',
       goal: '小小的乒乓球，有很多有意思的故事呢！请爸爸妈妈讲讲吧。',
       steps: [
         '来到二楼展馆，看看墙上的老照片',
@@ -131,9 +131,9 @@ export default {
     },
   ],
 
+  // 证书：孩子的名字下面写「荣获「title」称号」，signer 写在右下角落款
   certificate: {
     title: '小小乒乓探险家',
-    line: '集齐了全部印章～',
     signer: '爸爸俱乐部',
   },
 }

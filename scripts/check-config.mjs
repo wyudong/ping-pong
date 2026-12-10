@@ -38,7 +38,7 @@ levels.forEach((lv, i) => {
 })
 
 const cert = config.certificate || {}
-for (const k of ['title', 'line', 'signer']) if (!str(cert[k])) errors.push(`certificate.${k} 不能为空`)
+for (const k of ['title', 'signer']) if (!str(cert[k])) errors.push(`certificate.${k} 不能为空`)
 
 for (const w of warn) console.warn('⚠️  ' + w)
 if (errors.length) {

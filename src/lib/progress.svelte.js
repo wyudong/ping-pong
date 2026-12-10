@@ -69,5 +69,5 @@ export function resetProgress() {
 
 export function fmtDate(iso, short = false) {
   const [y, m, d] = String(iso).split('-').map(Number)
-  return short ? `${m}月${d}日` : `${y} 年 ${m} 月 ${d} 日`
+  return short ? `${m}月${d}日` : `${y}/${m}/${d}`
 }

@@ -7,6 +7,7 @@
   import Particles from '../fx/Particles.svelte'
   import { C } from '../art/palette.js'
   import { frame, decor } from '../art/doodles.js'
+  import { ribbon } from '../art/cert.js'
   import { home } from '../lib/router.svelte.js'
   import { portal } from '../lib/motion.js'
   import { env } from '../lib/env.js'
@@ -16,6 +17,10 @@
   const name = displayName()
   const dateText = fmtDate(event.date)
   let pw = $state(340), ph = $state(520)
+  let rw = $state(240)
+  // 名字按字数定字号：4 个字以内用最大号，更长的名字（或英文名）自动缩小，保证一行放得下
+  const nameLen = [...name].reduce((n, c) => n + (c.codePointAt(0) > 0x2e80 ? 1 : 0.6), 0)
+  const nameSize = $derived(Math.round(Math.max(28, Math.min(58, (pw - 64) / Math.max(2, nameLen)))))
   let file = null
   let url = $state('')
   let hint = $state('')
@@ -87,16 +92,16 @@
     <Doodle strokes={decor.medal(C.orange)} viewBox="0 0 60 60" draw delay={1100} dur={400} seed={23} class="cs2" />
 
     <p class="place">{event.place}</p>
-    <h1>{certificate.title}</h1>
-    <p class="kind">探 险 家 证 书</p>
+    <div class="ribbon" bind:clientWidth={rw}>
+      <Doodle strokes={ribbon(rw, 58)} viewBox="0 0 {rw} 58" seed={24} wobble={0.6} class="rb" />
+      <h1>探险家证书</h1>
+    </div>
 
-    <p class="who">
-      <span class="nm">{name}</span>
-    </p>
-    <p class="line">{certificate.line}</p>
+    <p class="nm" style="font-size:{nameSize}px">{name}</p>
+    <p class="title">荣获「{certificate.title}」称号</p>
 
     <div class="stamps" style="--cols:{levels.length <= 4 ? 2 : levels.length <= 6 ? 3 : 4}">
-      {#each levels as l (l.id)}<Stamp level={l} size={92} />{/each}
+      {#each levels as l (l.id)}<Stamp level={l} size={84} />{/each}
     </div>
 
     <div class="sign">
@@ -125,21 +130,23 @@
   .cert { position: relative; z-index: 1; }
   .bar { margin-bottom: 12px; }
   .paper {
-    position: relative; padding: 34px 22px 26px; border-radius: 8px; background: var(--paper);
+    position: relative; padding: 32px 22px 26px; border-radius: 8px; background: var(--paper);
     text-align: center; display: grid; justify-items: center;
   }
   .paper :global(.frame) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .paper :global(.cs1) { position: absolute; width: 40px; left: 22px; top: 22px; }
   .paper :global(.cs2) { position: absolute; width: 42px; right: 22px; top: 20px; }
-  .place { font-size: 14px; color: var(--mute); }
-  h1 { margin-top: 6px; font-size: clamp(28px, 8vw, 36px); color: #a8231c; letter-spacing: .04em; }
-  .kind { font-size: 16px; color: var(--orange); }
-  .who { margin-top: 22px; display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .nm { font-family: 'ChillName', var(--font); font-size: clamp(40px, 13vw, 58px); line-height: 1.1; color: var(--ink); }
-  .line { margin-top: 10px; font-size: 17px; }
-  .stamps { margin-top: 18px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 18px 8px; justify-items: center; width: 100%; }
-  .stamps :global(.stamp) { width: 100%; max-width: 96px; height: auto; }
-  .sign { margin-top: 28px; width: 100%; display: flex; justify-content: space-between; font-size: 14px; color: var(--mute); padding: 0 6px; }
+  .place { font-size: 14px; color: var(--mute); letter-spacing: .12em; }
+  /* 标题飘带：横幅高 44，尾巴向下错开 14；左右内边距 = 尾巴 35 + 留白 */
+  .ribbon { position: relative; margin-top: 8px; height: 58px; padding: 0 min(54px, 13vw); animation: unfurl .5s steps(5, end) .15s both; }
+  .ribbon :global(.rb) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h1 { position: relative; line-height: 44px; font-size: min(24px, 6.2vw); color: var(--paper); letter-spacing: .24em; text-indent: .24em; white-space: nowrap; }
+  .nm { margin-top: 18px; font-family: 'ChillName', var(--font); line-height: 1.15; color: var(--ink); white-space: nowrap; }
+  .title { margin-top: 12px; font-size: min(20px, 5.4vw); color: #a8231c; text-wrap: balance; }
+  .stamps { margin-top: 30px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px 8px; justify-items: center; width: 100%; }
+  .stamps :global(.stamp) { width: 100%; max-width: 88px; height: auto; }
+  .sign { margin-top: 58px; width: 100%; display: flex; justify-content: space-between; font-size: 14px; color: var(--mute); padding: 0 6px; }
+  @keyframes unfurl { from { transform: scaleX(.15); opacity: 0; } }
   .actions { margin-top: 18px; display: grid; gap: 10px; }
   .big { min-height: 64px; font-size: 21px; }
   .hint { font-size: 15px; color: var(--ink); text-align: center; }

@@ -26,4 +26,5 @@ export const STAMP_COLORS = {
   yellow: '#f5ab00',
   pink: '#c83c33',
   purple: '#7442b0',
+  gray: '#474543',
 }
