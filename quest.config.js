@@ -92,7 +92,7 @@ export default {
       know: [
         '有三种游戏可选，由自动发球机发球，打到指定区域就能得分。',
       ],
-      stampText: '加油王',
+      stampText: '啦啦队',
     },
     {
       id: 'story',
