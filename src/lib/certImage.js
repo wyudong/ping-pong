@@ -1,0 +1,174 @@
+// 用 canvas 画一张 1080×1440 的证书 PNG（内容与页面上的证书一致），用于保存到相册。
+// 不用 DOM 截图库：直接用同一份手绘几何（Path2D）和同一套字体来画。
+import { C } from '../art/palette.js'
+import { stampGeo } from '../art/stamp.js'
+import { frame, medal } from '../art/doodles.js'
+import { smooth, jitter, rng, cloud, star } from '../art/rough.js'
+
+const W = 1080, H = 1440
+
+function grain(ctx, x, y, w, h, seed, n, rmax = 1.6) {
+  const r = rng(seed)
+  ctx.save()
+  ctx.globalCompositeOperation = 'destination-out'
+  for (let i = 0; i < n; i++) {
+    ctx.globalAlpha = 0.3 + r() * 0.6
+    ctx.beginPath()
+    ctx.arc(x + r() * w, y + r() * h, 0.6 + r() * rmax, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+// 在独立图层上画带颗粒的线条，再合成到主画布，避免颗粒误伤文字
+function layer(draw, seed, density = 0.012) {
+  const cv = document.createElement('canvas')
+  cv.width = W
+  cv.height = H
+  const g = cv.getContext('2d')
+  g.lineCap = g.lineJoin = 'round'
+  draw(g)
+  grain(g, 0, 0, W, H, seed, Math.round(W * H * density / 10))
+  return cv
+}
+
+function strokePts(g, pts, color, w, closed = false, seed = 1, amt = 1.6) {
+  const r = rng(seed)
+  g.strokeStyle = color
+  g.lineWidth = w
+  g.stroke(new Path2D(smooth(jitter(pts, amt, r), closed)))
+}
+
+function drawStamp(ctx, level, cx, cy, size) {
+  const g0 = stampGeo(level)
+  const S = Math.ceil(size * 1.2)
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = S
+  const g = cv.getContext('2d')
+  g.translate(S / 2, S / 2)
+  g.rotate((g0.rot * Math.PI) / 180)
+  g.scale(size / 120, size / 120)
+  g.translate(-60, -60)
+  g.lineCap = g.lineJoin = 'round'
+  g.strokeStyle = g.fillStyle = g0.color
+  g.lineWidth = 4.4
+  g.stroke(new Path2D(g0.ring))
+  g.lineWidth = 1.7
+  g.stroke(new Path2D(g0.inner))
+  g.save()
+  g.translate(g0.iconTx.x, g0.iconTx.y)
+  g.scale(g0.iconTx.s, g0.iconTx.s)
+  for (const p of g0.icon) {
+    if (p.kind === 'fill') { g.globalAlpha = 0.2; g.fill(new Path2D(p.d)); g.globalAlpha = 1 }
+    else if (p.color !== '#fff') { g.lineWidth = p.w * 1.15; g.stroke(new Path2D(p.d)) }
+  }
+  g.restore()
+  g.font = `400 ${g0.fontSize}px Chill, "PingFang SC", sans-serif`
+  g.textAlign = 'center'
+  g.textBaseline = 'alphabetic'
+  g.fillText(g0.text, 60, g0.textY)
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  grain(g, 0, 0, S, S, level.id.length * 97 + 3, Math.round(S * S * 0.006), 1.8)
+  ctx.drawImage(cv, cx - S / 2, cy - S / 2)
+}
+
+function fitText(ctx, text, font, size, maxW) {
+  let s = size
+  ctx.font = font(s)
+  while (ctx.measureText(text).width > maxW && s > 24) { s -= 4; ctx.font = font(s) }
+  return s
+}
+
+export async function renderCertificate({ name, levels, event, certificate, dateText }) {
+  try {
+    await Promise.all([
+      document.fonts.load('400 120px ChillName', name),
+      document.fonts.load('400 60px Chill', certificate.title + certificate.line + dateText),
+    ])
+  } catch {}
+
+  const cv = document.createElement('canvas')
+  cv.width = W
+  cv.height = H
+  const ctx = cv.getContext('2d')
+  const r = rng(2026)
+
+  // 底色 + 云朵
+  ctx.fillStyle = C.bg
+  ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#d9effb'
+  ctx.fill(new Path2D(smooth(cloud(930, 120, 190, 100, 7, 0.2, rng(4)), true)))
+  ctx.fillStyle = '#fff'
+  ctx.fill(new Path2D(smooth(cloud(130, 1340, 200, 96, 7, 0.2, rng(9)), true)))
+
+  // 纸张 + 手绘波浪边框
+  const P = { x: 70, y: 90, w: W - 140, h: H - 180 }
+  ctx.fillStyle = C.paper
+  ctx.fill(new Path2D(smooth(jitter(frame(P.w, P.h, 0, 60).map(([x, y]) => [x + P.x, y + P.y]), 2, r), true)))
+  ctx.drawImage(layer((g) => {
+    // 和页面一样是两道波浪线：外圈粗、内圈细，波长不同，所以两条线会分开、交错。
+    // 页面上纸宽约 343px，这里是 940px，尺寸都按约 2.74 倍放大（页面 inset 8/13、波长 26/30）。
+    const at = (pts) => pts.map(([x, y]) => [x + P.x, y + P.y])
+    strokePts(g, at(frame(P.w, P.h, 22, 71)), C.wine, 9, true, 3, 2)
+    strokePts(g, at(frame(P.w, P.h, 36, 82)), C.wine, 4.4, true, 5, 2)
+    // 角落小涂鸦
+    strokePts(g, star(170, 210, 38, 16), C.yellow, 7, true, 6)
+    medal(912, 230, 28).forEach((p, i) => strokePts(g, p.pts, C.orange, 6.5 * p.k, true, 7 + i, 1.2))
+  }, 11), 0, 0)
+
+  // 文字
+  ctx.textAlign = 'center'
+  ctx.fillStyle = C.mute
+  ctx.font = '400 36px Chill, "PingFang SC", sans-serif'
+  ctx.fillText(event.place, W / 2, 250)
+
+  ctx.fillStyle = C.wine
+  fitText(ctx, certificate.title, (s) => `400 ${s}px Chill, "PingFang SC", sans-serif`, 92, P.w - 140)
+  ctx.fillText(certificate.title, W / 2, 360)
+  ctx.font = '400 40px Chill, "PingFang SC", sans-serif'
+  ctx.fillStyle = C.orange
+  ctx.fillText('探 险 家 证 书', W / 2, 425)
+
+  // 名字
+  ctx.fillStyle = C.ink
+  const nameFont = (s) => `400 ${s}px ChillName, Chill, "PingFang SC", sans-serif`
+  const ns = fitText(ctx, name, nameFont, 132, P.w - 300)
+  const nw = ctx.measureText(name).width
+  const suffix = '小朋友'
+  ctx.font = '400 48px Chill, "PingFang SC", sans-serif'
+  const sw = ctx.measureText(suffix).width
+  const startX = W / 2 - (nw + 20 + sw) / 2
+  ctx.textAlign = 'left'
+  ctx.font = nameFont(ns)
+  ctx.fillText(name, startX, 590)
+  ctx.font = '400 48px Chill, "PingFang SC", sans-serif'
+  ctx.fillStyle = C.mute
+  ctx.fillText(suffix, startX + nw + 20, 590)
+
+  ctx.textAlign = 'center'
+  ctx.fillStyle = C.ink
+  fitText(ctx, certificate.line, (s) => `400 ${s}px Chill, "PingFang SC", sans-serif`, 42, P.w - 120)
+  ctx.fillText(certificate.line, W / 2, 712)
+
+  // 印章：3 列
+  const cols = levels.length <= 4 ? 2 : levels.length <= 6 ? 3 : 4
+  const rows = Math.ceil(levels.length / cols)
+  const cell = Math.min(230, (P.w - 120) / cols, 460 / rows)
+  const gy = 752, rowGap = 28 // 两行印章之间多留点空
+  levels.forEach((l, i) => {
+    const row = Math.floor(i / cols), col = i % cols
+    const inRow = Math.min(cols, levels.length - row * cols)
+    const x0 = W / 2 - (inRow * cell) / 2
+    drawStamp(ctx, l, x0 + cell * (col + 0.5), gy + cell * (row + 0.5) + rowGap * row, cell * 0.86)
+  })
+
+  // 落款
+  ctx.font = '400 36px Chill, "PingFang SC", sans-serif'
+  ctx.fillStyle = C.mute
+  ctx.textAlign = 'left'
+  ctx.fillText(dateText, P.x + 70, H - 152)
+  ctx.textAlign = 'right'
+  ctx.fillText(certificate.signer, P.x + P.w - 70, H - 152)
+
+  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'))
+}

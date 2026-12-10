@@ -1,0 +1,50 @@
+# 小小乒乓探险家 · Caddy 配置示例
+#
+# 用法：
+#   1. 把 pingpong.example.com 换成你的域名，把 /srv/pingpong 换成放 dist/ 内容的目录。
+#   2. 合并进服务器的 Caddyfile（通常是 /etc/caddy/Caddyfile）。
+#   3. 检查并生效：
+#        caddy validate --config /etc/caddy/Caddyfile
+#        caddy reload --config /etc/caddy/Caddyfile     （或 sudo systemctl reload caddy）
+#
+# 前提：域名已解析到服务器，80 和 443 端口对外开放，Caddy 会自动申请 HTTPS 证书。
+# Service Worker 只在 HTTPS 下工作，没有 HTTPS 就不能离线。
+# 服务器在中国大陆时，域名需要已备案，否则 80/443 会被拦截。
+
+pingpong.example.com {
+	root * /srv/pingpong
+	encode zstd gzip
+
+	# 入口文件：每次打开都向服务器确认有没有新版本（没变时只回 304，很快）。
+	# 这样改了关卡内容重新上传后，家长有网时打开一次就能拿到新版。
+	@entry path / /index.html /sw.js /manifest.webmanifest
+	header @entry Cache-Control "no-cache"
+
+	# 文件名里带哈希的资源：内容一变文件名就变，可以放心长期缓存。
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+
+	# 有的 Caddy 版本不认识 .webmanifest 扩展名，显式写上类型。
+	@manifest path *.webmanifest
+	header @manifest >Content-Type "application/manifest+json"
+
+	file_server
+}
+
+# ── 想放在已有网站的子路径下（比如 https://example.com/pingpong/）──
+# 项目用的是相对路径（Vite base './'，manifest scope './'），不用改构建配置，
+# 只要在已有站点块里加一段：
+#
+# example.com {
+# 	handle_path /pingpong/* {
+# 		root * /srv/pingpong
+# 		encode zstd gzip
+# 		@entry path / /index.html /sw.js /manifest.webmanifest
+# 		header @entry Cache-Control "no-cache"
+# 		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+# 		@manifest path *.webmanifest
+# 		header @manifest >Content-Type "application/manifest+json"
+# 		file_server
+# 	}
+# 	redir /pingpong /pingpong/
+# 	# ……已有的其他配置
+# }

@@ -1,0 +1,106 @@
+@font-face {
+  font-family: 'Chill';
+  src: url('./assets/fonts/ui.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ChillName';
+  src: url('./assets/fonts/name.woff2') format('woff2');
+  font-display: swap;
+  /* 只在界面字体缺汉字时才下载（比如孩子的名字），emoji 等不会触发 */
+  unicode-range: U+3007, U+4E00-9FFF;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f6eee7;
+  --sand: #e8e1db;
+  --paper: #fffdf9;
+  --sky: #3da8e5;
+  --sky-pale: #d9effb;
+  --deep: #0979b8;
+  --ink: #3c3c3c;
+  --mute: #7a6f66;
+  --green: #0fb02a;
+  --orange: #f47e24;
+  --yellow: #ffb405;
+  --pink: #ff8b7f;
+  --font: 'Chill', 'ChillName', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --gutter: max(18px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(18px, env(safe-area-inset-right, 0px));
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
+body {
+  font: 17px/1.6 var(--font);
+  font-synthesis: none; /* 字体只有一个字重，不让浏览器描出假粗体 */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  min-height: 100svh;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, b { font-weight: normal; }
+img { max-width: 100%; display: block; }
+
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(var(--top) + 14px) var(--gutter-r) calc(var(--bottom) + 28px) var(--gutter);
+  position: relative;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 10px 24px; border-radius: 999px; border: 0;
+  font-size: 18px; letter-spacing: .02em;
+  background: var(--paper); color: var(--deep);
+  box-shadow: 0 3px 0 rgba(90, 64, 26, .18);
+  transition: transform .08s;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90, 64, 26, .18); }
+.btn.primary { background: var(--sky); color: #fff; box-shadow: 0 3px 0 #1c7fb8; }
+.btn.primary:active { box-shadow: 0 1px 0 #1c7fb8; }
+.btn.orange { background: var(--orange); color: #fff; box-shadow: 0 3px 0 #c4560a; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .45; }
+.btn:focus-visible, .tap:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--paper); font-size: 14px; color: var(--mute); }
+
+/* ---------- 抖线 ---------- */
+.doodle { display: block; overflow: visible; }
+.v.boil { animation: boil .375s steps(1, end) infinite; animation-delay: calc(var(--i) * -0.125s); }
+.paused .v.boil { animation-play-state: paused; }
+@keyframes boil { 0% { opacity: 1; } 33.333% { opacity: 0; } 100% { opacity: 0; } }
+
+/* 定格节奏的小跳 */
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  50% { transform: translateY(-5px); }
+  75% { transform: translateY(-2px); }
+}
+@keyframes pop2 {
+  0% { transform: scale(.4); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(.9); }
+  60% { transform: scale(1.1); }
+  80% { transform: scale(.97); }
+  100% { transform: scale(1); }
+}
+@keyframes drift { from { transform: translateX(-8px); } to { transform: translateX(10px); } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .v.boil { animation: none; opacity: 0; }
+  .v.boil.v0 { opacity: 1; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
