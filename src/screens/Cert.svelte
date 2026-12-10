@@ -36,19 +36,16 @@
   })
 
   function save() {
-    if (!file) { hint = busy ? '证书图片还在准备，请稍等一秒再点。' : hint; return }
+    if (!file) { hint = busy ? '证书图片还在准备，请稍等几秒再点。' : hint; return }
     // 文件已提前生成好：在点击的同一时刻同步发起分享，iOS 才不会拦截
     let canShare = false
     try { canShare = !!navigator.canShare?.({ files: [file] }) } catch {}
     if (canShare && !env.wechat) {
       navigator
         .share({ files: [file] })
-        .then(() => {
-          hint = env.ios ? '如果刚才点了「存储图像」，去「照片」里看看吧。' : '如果刚才选了保存，去相册里看看吧。'
-        })
         .catch((e) => {
-          if (e?.name === 'AbortError') hint = env.ios ? '没保存也没关系，再点一次，选「存储图像」就行。' : ''
-          else { showImg = true }
+          // 用户自己关掉分享面板（AbortError）就什么都不做；其他错误改为显示大图让用户长按保存
+          if (e?.name !== 'AbortError') showImg = true
         })
       return
     }

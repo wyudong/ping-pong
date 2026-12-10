@@ -132,20 +132,10 @@ export async function renderCertificate({ name, levels, event, certificate, date
   // 名字
   ctx.fillStyle = C.ink
   const nameFont = (s) => `400 ${s}px ChillName, Chill, "PingFang SC", sans-serif`
-  const ns = fitText(ctx, name, nameFont, 132, P.w - 300)
-  const nw = ctx.measureText(name).width
-  const suffix = '小朋友'
-  ctx.font = '400 48px Chill, "PingFang SC", sans-serif'
-  const sw = ctx.measureText(suffix).width
-  const startX = W / 2 - (nw + 20 + sw) / 2
-  ctx.textAlign = 'left'
-  ctx.font = nameFont(ns)
-  ctx.fillText(name, startX, 590)
-  ctx.font = '400 48px Chill, "PingFang SC", sans-serif'
-  ctx.fillStyle = C.mute
-  ctx.fillText(suffix, startX + nw + 20, 590)
-
+  fitText(ctx, name, nameFont, 132, P.w - 160)
   ctx.textAlign = 'center'
+  ctx.fillText(name, W / 2, 590)
+
   ctx.fillStyle = C.ink
   fitText(ctx, certificate.line, (s) => `400 ${s}px Chill, "PingFang SC", sans-serif`, 42, P.w - 120)
   ctx.fillText(certificate.line, W / 2, 712)
