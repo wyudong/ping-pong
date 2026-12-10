@@ -40,11 +40,14 @@ body {
   font-synthesis: none; /* 字体只有一个字重，不让浏览器描出假粗体 */
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  /* 整个 App 不能选中文字，孩子长按时不会弹出选择框；输入框除外 */
+  -webkit-user-select: none; user-select: none;
   overflow-x: clip;
   min-height: 100svh;
 }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+button { cursor: pointer; touch-action: manipulation; }
+input, textarea { -webkit-user-select: text; user-select: text; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3, b { font-weight: normal; }
 img { max-width: 100%; display: block; }
