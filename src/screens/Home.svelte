@@ -29,10 +29,6 @@
 
 <div class="page home" class:party>
 
-  {#if pwa.needRefresh}
-    <button class="update" onclick={applyUpdate}>有新内容 · 点这里更新</button>
-  {/if}
-
   <header class="top">
     <Icon name="ball" size={40} />
     <div class="ttl">
@@ -41,6 +37,10 @@
     </div>
     <button class="gear tap" onclick={() => go('/settings')} aria-label="设置">设置</button>
   </header>
+
+  {#if pwa.needRefresh}
+    <button class="update" onclick={applyUpdate}>有新内容 · 点这里更新</button>
+  {/if}
 
   <section class="hero">
     <PingPongTable {levels} {party} {drawParty} />
@@ -97,17 +97,23 @@
 </div>
 
 <style>
-  .home { overflow: hidden; padding-bottom: calc(var(--bottom) + 36px); }
-  .update { position: relative; z-index: 2; width: 100%; min-height: 44px; margin-bottom: 10px; border: 0; border-radius: 14px; background: var(--yellow); color: var(--brown, #5a401a); }
+  /* clip 而不是 hidden：hidden 会让顶部的 sticky 失效 */
+  .home { overflow: hidden; overflow: clip; padding-bottom: calc(var(--bottom) + 36px); }
+  .update { position: relative; z-index: 2; width: 100%; min-height: 44px; margin: 8px 0 0; border: 0; border-radius: 14px; background: var(--yellow); color: var(--brown, #5a401a); }
 
-  .top { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+  .top {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    margin: calc(-14px - var(--top)) calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter));
+    padding: calc(var(--top) + 14px) var(--gutter-r) 8px var(--gutter);
+    background: var(--bg);
+  }
   .ttl { flex: 1; }
   .top h1 { font-size: clamp(25px, 7.4vw, 32px); line-height: 1.15; color: var(--deep); letter-spacing: .02em; }
   .top p { font-size: 14px; color: var(--mute); }
   .gear { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--paper); color: var(--deep); font-size: 15px; box-shadow: 0 2px 0 rgba(90, 64, 26, .14); }
   .top .pill { margin-left: 8px; padding: 0 8px; font-size: 12px; color: #0b8420; vertical-align: 1px; white-space: nowrap; }
 
-  .hero { position: relative; z-index: 1; margin: 10px -6px 0; }
+  .hero { position: relative; z-index: 1; margin: 2px -6px 0; }
   .tally { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 4px; margin: 6px 0 18px; }
   /* 水瓶和太阳放在计数那一行两边的空白里 */
   .tally :global(.side) { position: absolute; top: 4px; width: clamp(40px, 13vw, 56px); pointer-events: none; }

@@ -49,8 +49,11 @@
       <view.C {...view.props} />
     </div>
   {/key}
+  <!-- 状态栏底下垫一条实色米色：iOS 桌面版在顶部没有实色固定元素时会自己画毛玻璃 -->
+  <div class="sbar" aria-hidden="true"></div>
 {/if}
 
 <style>
   .screen { min-height: 100svh; transform-origin: 50% 30%; }
+  .sbar { position: fixed; top: 0; left: 0; right: 0; height: var(--top); background: var(--bg); z-index: 20; pointer-events: none; }
 </style>
